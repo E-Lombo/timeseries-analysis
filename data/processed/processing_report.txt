@@ -1,55 +1,54 @@
 
 Glucose Data Processing Report
 =============================
-Generated: 2025-10-11 21:42:50
 
 Processing Summary:
 ------------------
 Total Patients Processed: 41
-Total Meal Windows Extracted: 1569
+Total Meal Windows Extracted: 1082
 
 Patient Details:
 
 Patient 01:
   - Meals: 42
   - Health Measurements: 14730
-  - Meal Windows: 42
+  - Meal Windows: 28
   - Time Span: 10 days
 
 Patient 02:
   - Meals: 37
   - Health Measurements: 17025
-  - Meal Windows: 37
+  - Meal Windows: 22
   - Time Span: 11 days
 
 Patient 03:
   - Meals: 35
   - Health Measurements: 14565
-  - Meal Windows: 35
+  - Meal Windows: 30
   - Time Span: 10 days
 
 Patient 04:
   - Meals: 62
   - Health Measurements: 14275
-  - Meal Windows: 62
+  - Meal Windows: 25
   - Time Span: 9 days
 
 Patient 05:
   - Meals: 46
   - Health Measurements: 14460
-  - Meal Windows: 46
+  - Meal Windows: 25
   - Time Span: 10 days
 
 Patient 06:
   - Meals: 38
   - Health Measurements: 14460
-  - Meal Windows: 38
+  - Meal Windows: 27
   - Time Span: 10 days
 
 Patient 07:
   - Meals: 17
   - Health Measurements: 5655
-  - Meal Windows: 17
+  - Meal Windows: 15
   - Time Span: 7 days
 
 Patient 08:
@@ -61,43 +60,43 @@ Patient 08:
 Patient 09:
   - Meals: 41
   - Health Measurements: 14370
-  - Meal Windows: 41
+  - Meal Windows: 31
   - Time Span: 9 days
 
 Patient 10:
   - Meals: 45
   - Health Measurements: 16155
-  - Meal Windows: 45
+  - Meal Windows: 27
   - Time Span: 11 days
 
 Patient 11:
   - Meals: 39
   - Health Measurements: 14805
-  - Meal Windows: 39
+  - Meal Windows: 32
   - Time Span: 10 days
 
 Patient 12:
   - Meals: 33
   - Health Measurements: 14655
-  - Meal Windows: 33
+  - Meal Windows: 31
   - Time Span: 10 days
 
 Patient 13:
   - Meals: 39
   - Health Measurements: 15840
-  - Meal Windows: 39
+  - Meal Windows: 29
   - Time Span: 10 days
 
 Patient 14:
   - Meals: 40
   - Health Measurements: 17250
-  - Meal Windows: 40
+  - Meal Windows: 29
   - Time Span: 11 days
 
 Patient 15:
   - Meals: 52
   - Health Measurements: 16875
-  - Meal Windows: 52
+  - Meal Windows: 19
   - Time Span: 11 days
 
 Patient 16:
@@ -109,49 +108,49 @@ Patient 16:
 Patient 17:
   - Meals: 48
   - Health Measurements: 16185
-  - Meal Windows: 48
+  - Meal Windows: 22
   - Time Span: 11 days
 
 Patient 18:
   - Meals: 39
   - Health Measurements: 14085
-  - Meal Windows: 39
+  - Meal Windows: 26
   - Time Span: 19 days
 
 Patient 19:
   - Meals: 48
   - Health Measurements: 14430
-  - Meal Windows: 48
+  - Meal Windows: 22
   - Time Span: 10 days
 
 Patient 20:
   - Meals: 41
   - Health Measurements: 16260
-  - Meal Windows: 41
+  - Meal Windows: 30
   - Time Span: 11 days
 
 Patient 21:
   - Meals: 39
   - Health Measurements: 16125
-  - Meal Windows: 39
+  - Meal Windows: 28
   - Time Span: 11 days
 
 Patient 22:
   - Meals: 42
   - Health Measurements: 17625
-  - Meal Windows: 42
+  - Meal Windows: 31
   - Time Span: 12 days
 
 Patient 23:
   - Meals: 42
   - Health Measurements: 16185
-  - Meal Windows: 42
+  - Meal Windows: 38
   - Time Span: 11 days
 
 Patient 27:
   - Meals: 36
   - Health Measurements: 14535
-  - Meal Windows: 36
+  - Meal Windows: 28
   - Time Span: 10 days
 
 Patient 30:
@@ -163,7 +162,7 @@ Patient 30:
 Patient 31:
   - Meals: 54
   - Health Measurements: 13725
-  - Meal Windows: 54
+  - Meal Windows: 20
   - Time Span: 9 days
 
 Patient 32:
@@ -175,13 +174,13 @@ Patient 32:
 Patient 33:
   - Meals: 33
   - Health Measurements: 15840
-  - Meal Windows: 33
+  - Meal Windows: 32
   - Time Span: 11 days
 
 Patient 34:
   - Meals: 49
   - Health Measurements: 14700
-  - Meal Windows: 49
+  - Meal Windows: 20
   - Time Span: 10 days
 
 Patient 35:
@@ -199,55 +198,55 @@ Patient 36:
 Patient 38:
   - Meals: 40
   - Health Measurements: 14505
-  - Meal Windows: 40
+  - Meal Windows: 23
   - Time Span: 10 days
 
 Patient 39:
   - Meals: 34
   - Health Measurements: 17205
-  - Meal Windows: 34
+  - Meal Windows: 27
   - Time Span: 11 days
 
 Patient 41:
   - Meals: 48
   - Health Measurements: 14310
-  - Meal Windows: 48
+  - Meal Windows: 31
   - Time Span: 9 days
 
 Patient 42:
   - Meals: 22
   - Health Measurements: 14520
-  - Meal Windows: 22
+  - Meal Windows: 19
   - Time Span: 10 days
 
 Patient 43:
   - Meals: 64
   - Health Measurements: 14520
-  - Meal Windows: 64
+  - Meal Windows: 24
   - Time Span: 10 days
 
 Patient 44:
   - Meals: 43
   - Health Measurements: 14535
-  - Meal Windows: 43
+  - Meal Windows: 26
   - Time Span: 10 days
 
 Patient 45:
   - Meals: 32
   - Health Measurements: 15570
-  - Meal Windows: 32
+  - Meal Windows: 27
   - Time Span: 10 days
 
 Patient 46:
   - Meals: 29
   - Health Measurements: 14655
-  - Meal Windows: 29
+  - Meal Windows: 21
   - Time Span: 10 days
 
 Patient 47:
   - Meals: 29
   - Health Measurements: 15690
-  - Meal Windows: 29
+  - Meal Windows: 26
   - Time Span: 10 days
 
 Patient 49:

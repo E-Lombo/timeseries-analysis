@@ -91,6 +91,7 @@ def load_and_clean_metadata(patient_metadata_folder):
 def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
     """
     Extract health monitoring data within [-pre_hours, +post_hours] window for each meal.
+    Excludes meal windows that contain more than 1 meal to ensure clean analysis.
     
     Parameters:
     -----------
@@ -119,9 +120,12 @@ def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
     
     # Sort health data by timestamp for efficient filtering
     health_df = health_df.sort_values('Timestamp').reset_index(drop=True)
+    # Sort meals data by timestamp for overlap checking
+    meals_df = meals_df.sort_values('Timestamp').reset_index(drop=True)
     
     # Dictionary to store meal windows
     meal_windows = {}
+    excluded_count = 0
     
     for idx, meal_row in meals_df.iterrows():
         meal_time = meal_row['Timestamp']
@@ -129,6 +133,19 @@ def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
         # Define time window
         start_time = meal_time - timedelta(hours=pre_hours)
         end_time = meal_time + timedelta(hours=post_hours)
+        
+        # Check if any other meals fall within this window
+        other_meals_in_window = meals_df[
+            (meals_df.index != idx) &  # Exclude the current meal
+            (meals_df['Timestamp'] >= start_time) & 
+            (meals_df['Timestamp'] <= end_time)
+        ]
+        
+        # Skip this meal window if it contains other meals
+        if len(other_meals_in_window) > 0:
+            excluded_count += 1
+            print(f"    Excluding meal {idx} at {meal_time.strftime('%H:%M')} - contains {len(other_meals_in_window)} other meal(s)")
+            continue
         
         # Filter health data within the window
         window_data = health_df[
@@ -143,6 +160,9 @@ def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
             ).dt.total_seconds() / 60
             
             meal_windows[idx] = window_data.reset_index(drop=True)
+    
+    if excluded_count > 0:
+        print(f"    Excluded {excluded_count} meal windows containing multiple meals")
     
     return meal_windows
 
