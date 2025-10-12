@@ -1,0 +1,25 @@
+# Dependencies for glucose time-series analysis project
+
+# Core Scientific Computing
+pandas>=1.5.0              # Data manipulation and analysis
+numpy>=1.21.0               # Numerical computing
+scipy>=1.8.0                # Scientific computing utilities
+
+# Visualization
+matplotlib>=3.5.0           # Plotting library
+seaborn>=0.11.0            # Statistical data visualization
+plotly>=5.0.0              # Interactive plotting
+
+# Machine Learning
+scikit-learn>=1.1.0        # ML algorithms (Random Forest, Neural Networks, etc.)
+joblib>=1.1.0              # Model serialization and parallel processing
+
+# Time Series Analysis
+statsmodels>=0.13.0        # ARIMA, statistical tests, ACF/PACF
+
+# Jupyter Notebook Support
+jupyter>=1.0.0             # Jupyter notebook
+jupyterlab>=3.4.0          # JupyterLab interface
+notebook>=6.4.0            # Classic notebook interface
+ipywidgets>=7.7.0          # Interactive widgets for notebooks
+ipykernel>=6.13.0          # Python kernel for Jupyter
