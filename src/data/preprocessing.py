@@ -91,7 +91,8 @@ def load_and_clean_metadata(patient_metadata_folder):
 def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
     """
     Extract health monitoring data within [-pre_hours, +post_hours] window for each meal.
-    Excludes meal windows that contain more than 1 meal to ensure clean analysis.
+    Strictly excludes meal windows that contain more than 1 meal to ensure clean analysis.
+    Multiple validation checks are performed to ensure data integrity.
     
     Parameters:
     -----------
@@ -125,7 +126,8 @@ def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
     
     # Dictionary to store meal windows
     meal_windows = {}
-    excluded_count = 0
+    excluded_overlap_count = 0
+    excluded_health_meal_count = 0
     
     for idx, meal_row in meals_df.iterrows():
         meal_time = meal_row['Timestamp']
@@ -134,7 +136,7 @@ def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
         start_time = meal_time - timedelta(hours=pre_hours)
         end_time = meal_time + timedelta(hours=post_hours)
         
-        # Check if any other meals fall within this window
+        # STRICT CHECK 1: Check if any other meals fall within this window (using meals_df)
         other_meals_in_window = meals_df[
             (meals_df.index != idx) &  # Exclude the current meal
             (meals_df['Timestamp'] >= start_time) & 
@@ -143,8 +145,8 @@ def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
         
         # Skip this meal window if it contains other meals
         if len(other_meals_in_window) > 0:
-            excluded_count += 1
-            print(f"    Excluding meal {idx} at {meal_time.strftime('%H:%M')} - contains {len(other_meals_in_window)} other meal(s)")
+            excluded_overlap_count += 1
+            print(f"    Excluding meal {idx} at {meal_time.strftime('%H:%M')} - contains {len(other_meals_in_window)} other meal(s) in meals_df")
             continue
         
         # Filter health data within the window
@@ -153,22 +155,67 @@ def extract_meal_windows(health_df, meals_df, pre_hours=2, post_hours=3):
             (health_df['Timestamp'] <= end_time)
         ].copy()
         
-        if not window_data.empty:
-            # Add relative time column (minutes from meal)
-            window_data['Minutes_from_meal'] = (
-                window_data['Timestamp'] - meal_time
-            ).dt.total_seconds() / 60
-            
+        if window_data.empty:
+            continue
+        
+        # STRICT CHECK 2: Verify no meals exist in health data within this window 
+        # (except at the exact meal time - allowing small timestamp differences)
+        meal_tolerance_minutes = 5  # Allow 5-minute tolerance for meal time matching
+        
+        # Check for meal indicators in health data within the window
+        meal_indicators_in_health = []
+        meal_columns_in_health = ['Meal Type', 'Calories', 'Carbs', 'Protein', 'Fat', 'Fiber', 'Amount Consumed']
+        
+        for col in meal_columns_in_health:
+            if col in window_data.columns:
+                # Find non-null meal entries
+                meal_entries = window_data[window_data[col].notna()]
+                if not meal_entries.empty:
+                    # Check if these meal entries are close to our target meal time
+                    for _, entry in meal_entries.iterrows():
+                        entry_time = entry['Timestamp']
+                        time_diff_minutes = abs((entry_time - meal_time).total_seconds() / 60)
+                        
+                        if time_diff_minutes > meal_tolerance_minutes:
+                            # Found a meal entry that's not our target meal
+                            meal_indicators_in_health.append((entry_time, col, entry[col]))
+        
+        # Skip if we found other meals in the health data
+        if meal_indicators_in_health:
+            excluded_health_meal_count += 1
+            meal_times = [entry[0].strftime('%H:%M') for entry in meal_indicators_in_health]
+            print(f"    Excluding meal {idx} at {meal_time.strftime('%H:%M')} - found other meal indicators in health data at: {meal_times}")
+            continue
+        
+        # STRICT CHECK 3: Additional validation for Amount Consumed > 100 in this window
+        if 'Amount Consumed' in window_data.columns:
+            large_amounts = window_data[window_data['Amount Consumed'] > 100]
+            if not large_amounts.empty:
+                print(f"    Excluding meal {idx} at {meal_time.strftime('%H:%M')} - found Amount Consumed > 100 in window")
+                continue
+        
+        # Add relative time column (minutes from meal)
+        window_data['Minutes_from_meal'] = (
+            window_data['Timestamp'] - meal_time
+        ).dt.total_seconds() / 60
+        
+        # Final validation: Ensure the meal window is valid
+        if len(window_data) > 0:
             meal_windows[idx] = window_data.reset_index(drop=True)
     
-    if excluded_count > 0:
-        print(f"    Excluded {excluded_count} meal windows containing multiple meals")
+    # Comprehensive reporting
+    total_excluded = excluded_overlap_count + excluded_health_meal_count
+    if total_excluded > 0:
+        print(f"    TOTAL EXCLUSIONS: {total_excluded} meal windows")
+        print(f"      - {excluded_overlap_count} due to meal overlap in meals_df")
+        print(f"      - {excluded_health_meal_count} due to meal indicators in health data")
     
     return meal_windows
 
+
 def process_patient_data(subject_id, raw_data_folder, processed_data_folder):
     """
-    Process individual patient data file.
+    Process individual patient data file with strict filtering.
     
     Parameters:
     -----------
@@ -184,9 +231,9 @@ def process_patient_data(subject_id, raw_data_folder, processed_data_folder):
     dict: Statistics about processed data
     """
     
-    # Skip patient 29 due to missing column
-    if subject_id == 29:
-        print(f"Skipping patient {subject_id:02d} (missing 'Amount Consumed' column)")
+    # Skip patients due to missing data columns
+    if subject_id in (7, 11, 27, 29, 31, 32, 33, 34, 35, 38, 42, 46):
+        print(f"Skipping patient {subject_id:02d} (missing columns)")
         return None
     
     print(f"\nProcessing Patient {subject_id:02d}...")
@@ -212,7 +259,7 @@ def process_patient_data(subject_id, raw_data_folder, processed_data_folder):
         df['Meal Type'] = df['Meal Type'].astype('category')
     
     # Drop unnecessary columns
-    cols_to_drop = ['Image path', 'Unnamed: 0']
+    cols_to_drop = ['Image path', 'Unnamed: 0', 'Steps', 'RecordIndex', 'Intensity', 'Sugar']
     df.drop([col for col in cols_to_drop if col in df.columns], axis=1, inplace=True)
     
     # Separate meals and health data
@@ -223,16 +270,69 @@ def process_patient_data(subject_id, raw_data_folder, processed_data_folder):
         print(f"Insufficient meal data for patient {subject_id:02d}")
         return None
     
-    # Extract meals and health data
+    # Extract meals data with STRICT filtering for Amount Consumed
     meals_data = df[available_meal_cols].dropna()
+    
+    # STRICT CHECK 1: Filter out meals with Amount Consumed > 100
+    if 'Amount Consumed' in meals_data.columns:
+        initial_meal_count = len(meals_data)
+        meals_data = meals_data[meals_data['Amount Consumed'] <= 100]
+        filtered_meal_count = len(meals_data)
+        
+        if initial_meal_count > filtered_meal_count:
+            excluded_meals = initial_meal_count - filtered_meal_count
+            print(f"  - STRICT FILTER: Excluded {excluded_meals} meals with Amount Consumed > 100")
+    
+    # STRICT CHECK 2: Also filter the health data to remove rows with Amount Consumed > 100
     health_data = df.copy()
+    if 'Amount Consumed' in health_data.columns:
+        initial_health_count = len(health_data)
+        # Set Amount Consumed > 100 to NaN in health data (but keep the rows for other data)
+        health_data.loc[health_data['Amount Consumed'] > 100, 'Amount Consumed'] = np.nan
+        
+        # Also filter out rows where the only data is meal data with Amount Consumed > 100
+        health_data_filtered = health_data[
+            health_data['Amount Consumed'].isna() | (health_data['Amount Consumed'] <= 100)
+        ]
+        
+        if len(health_data_filtered) != initial_health_count:
+            excluded_health_rows = initial_health_count - len(health_data_filtered)
+            print(f"  - STRICT FILTER: Cleaned {excluded_health_rows} health data rows with Amount Consumed > 100")
+            health_data = health_data_filtered
     
-    print(f"  - Found {len(meals_data)} meals and {len(health_data)} health measurements")
+    print(f"  - Found {len(meals_data)} valid meals and {len(health_data)} health measurements after strict filtering")
     
-    # Extract meal windows
+    # Extract meal windows with strict multi-meal exclusion
     meal_windows = extract_meal_windows(health_data, meals_data, pre_hours=2, post_hours=3)
     
-    print(f"  - Extracted {len(meal_windows)} meal windows")
+    print(f"  - FINAL RESULT: Extracted {len(meal_windows)} clean meal windows")
+    
+    # Additional validation: Check that saved meal windows don't contain multiple meals
+    validated_windows = {}
+    validation_failures = 0
+    
+    for meal_idx, window_data in meal_windows.items():
+        # Count unique meal types in this window (excluding NaN)
+        if 'Meal Type' in window_data.columns:
+            unique_meals = window_data['Meal Type'].dropna().unique()
+            if len(unique_meals) > 1:
+                print(f"    VALIDATION FAILURE: Meal {meal_idx} contains multiple meal types: {unique_meals}")
+                validation_failures += 1
+                continue
+        
+        # Check for multiple Amount Consumed entries
+        if 'Amount Consumed' in window_data.columns:
+            consumed_entries = window_data[window_data['Amount Consumed'].notna() & (window_data['Amount Consumed'] > 0)]
+            if len(consumed_entries) > 1:
+                print(f"    VALIDATION FAILURE: Meal {meal_idx} contains multiple Amount Consumed entries")
+                validation_failures += 1
+                continue
+        
+        validated_windows[meal_idx] = window_data
+    
+    if validation_failures > 0:
+        print(f"  - VALIDATION: Removed {validation_failures} additional windows that failed final checks")
+        meal_windows = validated_windows
     
     # Save processed data
     patient_folder = os.path.join(processed_data_folder, f"patient_{subject_id:02d}")
@@ -247,7 +347,7 @@ def process_patient_data(subject_id, raw_data_folder, processed_data_folder):
         window_stats.append({
             'meal_idx': meal_idx,
             'data_points': len(window_data),
-            'meal_type': window_data['Meal Type'].dropna().values if 'Meal Type' in window_data.columns else 'Unknown',
+            'meal_type': window_data['Meal Type'].dropna().values[0] if 'Meal Type' in window_data.columns and not window_data['Meal Type'].dropna().empty else 'Unknown',
             'glucose_available': not window_data['Libre GL'].isna().all() if 'Libre GL' in window_data.columns else False
         })
     
@@ -289,7 +389,7 @@ def create_master_dataset(processed_data_folder, subject_ids):
     master_summary = []
     
     for subject_id in subject_ids:
-        if subject_id == 29:  # Skip patient 29
+        if subject_id in (7, 11, 27, 29, 31, 32, 33, 34, 35, 38, 42, 46):  
             continue
             
         patient_folder = os.path.join(processed_data_folder, f"patient_{subject_id:02d}")
