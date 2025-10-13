@@ -256,6 +256,8 @@ def process_patient_data(subject_id, raw_data_folder, processed_data_folder):
     
     # Handle categorical columns safely
     if 'Meal Type' in df.columns:
+        df['Meal Type'] = df['Meal Type'].str.lower()
+        df['Meal Type'] = df['Meal Type'].str.rstrip(' 1s')
         df['Meal Type'] = df['Meal Type'].astype('category')
     
     # Drop unnecessary columns
