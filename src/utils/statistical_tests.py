@@ -15,7 +15,7 @@ import pandas as pd
 import warnings
 from typing import Dict, List, Tuple, Optional, Union
 from scipy import stats
-from statsmodels.tsa.stattools import adfuller, kpss, acf, pacf, ljungbox
+from statsmodels.tsa.stattools import adfuller, kpss, acf, pacf
 from statsmodels.stats.diagnostic import het_white, acorr_ljungbox
 from statsmodels.stats.stattools import jarque_bera
 import matplotlib.pyplot as plt
